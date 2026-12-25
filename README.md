@@ -1,6 +1,6 @@
 # Gatherly — Event Management Portal
 
-**Gatherly** is a full-stack event management portal that enables users to discover events, register, manage registrations, and administer events and platform users. The project is built as a monorepo with a React 19 + Vite frontend and a FastAPI/PostgreSQL backend.
+Gatherly is a full-stack event management portal for discovering events, registering, managing registrations, and administering events and platform users. **Stack:** React 19 + Vite, Tailwind CSS v4, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Pydantic, PyJWT/Argon2id.
 
 ---
 
@@ -85,48 +85,42 @@ Public registration always creates an ATTENDEE account. Extra `role` fields are 
 
 ---
 
-## Screenshots and Output Images
+## Screenshots
 
-All screenshots were captured from the running Gatherly application during local validation. The backend used the seeded `gatherly_dev_db` database; the frontend used the real Vite application. No screenshot is a mockup or generated illustration.
-
-### Landing Page
+Screenshots are from the running application using seeded development data.
 
 <div align="center">
-  <img src="docs/screenshots/landing-desktop.png" alt="Gatherly landing page with hero section and upcoming event cards" width="850" />
+  <img src="docs/screenshots/landing-desktop.png" alt="Gatherly landing page" width="420" />
+  <img src="docs/screenshots/landing-mobile.png" alt="Gatherly landing page mobile" width="120" />
   <br />
-  <sub>Landing page — hero section with featured event photography and upcoming live events.</sub>
+  <sub>Landing page — desktop and mobile</sub>
 </div>
 
-### Event Discovery
-
 <div align="center">
-  <img src="docs/screenshots/events-discovery-desktop.png" alt="Gatherly public event discovery page with event cards and filters" width="850" />
+  <img src="docs/screenshots/events-discovery-desktop.png" alt="Gatherly event discovery" width="420" />
+  <img src="docs/screenshots/events-mobile.png" alt="Gatherly event discovery mobile" width="120" />
   <br />
-  <sub>Public event discovery — populated event cards with category photographs, search, filters, sorting, and availability.</sub>
+  <sub>Event discovery — desktop and mobile</sub>
 </div>
 
-### Event Details
-
 <div align="center">
-  <img src="docs/screenshots/event-detail-desktop.png" alt="Gatherly event details page with schedule venue capacity and registration action" width="850" />
+  <img src="docs/screenshots/event-detail-desktop.png" alt="Gatherly event details" width="420" />
   <br />
-  <sub>Event details — cover photograph, schedule, venue, capacity, and registration action.</sub>
+  <sub>Event details</sub>
 </div>
 
-### Organizer Dashboard
-
 <div align="center">
-  <img src="docs/screenshots/organizer-events-desktop.png" alt="Gatherly organizer event management page with event list and actions" width="850" />
+  <img src="docs/screenshots/organizer-events-desktop.png" alt="Gatherly organizer events" width="420" />
+  <img src="docs/screenshots/organizer-dashboard-mobile.png" alt="Gatherly organizer dashboard mobile" width="120" />
   <br />
-  <sub>Organizer event management — event list with cover photographs, lifecycle status, and management actions.</sub>
+  <sub>Organizer events — desktop and mobile</sub>
 </div>
 
-### Admin Events Management
-
 <div align="center">
-  <img src="docs/screenshots/admin-events-desktop.png" alt="Gatherly admin event management page with platform-wide event list" width="850" />
+  <img src="docs/screenshots/admin-events-desktop.png" alt="Gatherly admin events" width="420" />
+  <img src="docs/screenshots/admin-dashboard-mobile.png" alt="Gatherly admin dashboard mobile" width="120" />
   <br />
-  <sub>Admin event management — platform-wide event list with cover photographs and moderation actions.</sub>
+  <sub>Admin events — desktop and mobile</sub>
 </div>
 
 ---
@@ -436,13 +430,11 @@ Backend tests use isolated in-memory SQLite and do not modify project PostgreSQL
 
 ## Known Limitations
 
-- Registration trend charts are unavailable because `EventRegistration` lacks an immutable creation timestamp; reactivation overwrites `registered_at`. Adding one requires an approved migration.
-- Rate limiting is per process only; with multiple Uvicorn workers limits are not shared. Use a shared store (e.g., Redis) if distributed rate limiting is required.
-- JWTs are stored in `localStorage`; there is no refresh-token rotation or server-side token revocation list. Deactivating a user blocks new authenticated requests because the user record is checked each time.
-- No email verification, password-reset flow, or multi-factor authentication is included in the current scope.
-- Event image records store external HTTP/HTTPS URLs; the backend does not fetch, proxy, or scan remote images. The frontend uses local category-specific photographs as fallbacks.
-- Admin creation of events can assign an event to any existing user ID; there is no separate organizer-role check on that admin-only field.
-- Screenshots show seeded development data in `gatherly_dev_db`, not production data.
+- Registration trend charts are unavailable because `EventRegistration` has no immutable creation timestamp.
+- Rate limiting is per process and is not shared across workers or instances.
+- Authentication uses JWTs in browser `localStorage`; there is no refresh-token rotation, revocation list, email verification, password reset, or MFA.
+- Event image records store external HTTP/HTTPS URLs; the backend does not fetch, proxy, or scan them.
+- Admin event creation can assign an event to any existing user ID.
 
 ---
 
