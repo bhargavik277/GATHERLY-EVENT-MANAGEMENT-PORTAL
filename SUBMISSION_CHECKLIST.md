@@ -10,8 +10,8 @@ This checklist records the Stage 14 validation and internship submission readine
 - **Repository:** `https://github.com/bhargavik277/GATHERLY-EVENT-MANAGEMENT-PORTAL`
 - **Branch:** `main`
 - **Project type:** Full-stack monorepo — React 19/Vite frontend and FastAPI/SQLAlchemy/PostgreSQL backend
-- **Stage status:** Stages 1–14 complete; no commit, push, deployment, or schema migration performed in Stage 14
-- **Documentation:** `README.md`, `DEPLOYMENT_CHECKLIST.md`, `SUBMISSION_CHECKLIST.md`, and 20 screenshots under `docs/screenshots/`
+- **Stage status:** Repository history contains the initial and documentation commits; `main` is up to date with `origin/main`. No deployment or schema migration was performed in Stage 14.
+- **Documentation:** `README.md`, `DEPLOYMENT_CHECKLIST.md`, `SUBMISSION_CHECKLIST.md`, and the 10 screenshots linked in `README.md` under `docs/screenshots/`
 
 ## Feature verification
 
@@ -59,7 +59,7 @@ Backend tests used isolated in-memory SQLite and did not touch any project Postg
 
 | Check | Result | Status |
 | --- | --- | --- |
-| Frontend production build (`npm run build`) | Passed with Vite 6.4.6; 2062 modules transformed in 6.47s; main JS `463.20 kB` (gzip `143.65 kB`), CSS `70.55 kB` (gzip `10.78 kB`) | COMPLETED |
+| Frontend production build (`npm run build`) | Passed; Vite production build completed in 11.12s; main JS `479.26 kB` (gzip `147.57 kB`) | COMPLETED |
 | Backend application startup and health | FastAPI app started in an isolated local verification process; `GET /api/v1/health` returned `200` with `status: "ok"` | COMPLETED (local isolated run) |
 | Alembic heads | Single head: `0002_add_reg_cancelled_at (head)` | COMPLETED |
 | Production localhost fallback | `frontend/src/lib/apiClient.js` throws `CONFIG_ERROR` in production when `VITE_API_BASE_URL` is missing; config guard string is present in the production bundle. Development still uses the localhost default for local setup | COMPLETED (source and build verification) |
@@ -88,38 +88,26 @@ Backend tests used isolated in-memory SQLite and did not touch any project Postg
 - Revision chain has one head: `0002_add_reg_cancelled_at`.
 - Migrations present: `20261224_0001_initial_schema.py` and `20261225_0002_add_registration_cancelled_at.py`.
 - **No schema changes, migrations, or database writes were applied during Stage 14.**
-- Project databases (development, test, demo) were not accessed or modified. The screenshot backend used a temporary isolated in-memory SQLite database with seeded verification data.
+- Project databases were not modified by automated tests. Screenshots were captured from the running application using seeded `gatherly_dev_db` data.
 - Migration execution against a live PostgreSQL instance was **NOT VERIFIED** because no live PostgreSQL environment was used in Stage 14. Offline migration SQL and live production migration remain deployment-time checks.
 
 ## Screenshot checklist
 
-All screenshots were captured from the running Gatherly application in a local verification run using temporary seeded in-memory data. No mockups or generated illustrations were used. Every image was visually reviewed and linked from `README.md`.
+Screenshots were captured from the running Gatherly application using seeded `gatherly_dev_db` data. No mockups or generated illustrations were used. Every image was visually reviewed and linked from `README.md`.
 
-### Desktop (1800×1250 PNG unless noted)
+The exact ten screenshots currently linked in `README.md` are:
 
-- [x] Landing page — `docs/screenshots/landing-desktop.png`
-- [x] Public event discovery — `docs/screenshots/events-desktop.png`
-- [x] Event details — `docs/screenshots/event-detail-desktop.png`
-- [x] Login — `docs/screenshots/login-desktop.png`
-- [x] Registration — `docs/screenshots/register-desktop.png`
-- [x] Attendee My Registrations — `docs/screenshots/my-registrations-desktop.png`
-- [x] Organizer dashboard — `docs/screenshots/organizer-dashboard-desktop.png`
-- [x] Organizer analytics — `docs/screenshots/organizer-analytics-desktop.png`
-- [x] Organizer event management — `docs/screenshots/organizer-events-desktop.png`
-- [x] Event creation — `docs/screenshots/event-create-desktop.png`
-- [x] Event editing — `docs/screenshots/event-edit-desktop.png`
-- [x] Admin dashboard — `docs/screenshots/admin-dashboard-desktop.png`
-- [x] Admin user management — `docs/screenshots/admin-users-desktop.png`
-- [x] Admin event management — `docs/screenshots/admin-events-desktop.png`
-- [x] Admin registration management — `docs/screenshots/admin-registrations-desktop.png`
-- [x] Admin category management — `docs/screenshots/admin-categories-desktop.png`
+1. `docs/screenshots/landing-desktop.png`
+2. `docs/screenshots/landing-mobile.png`
+3. `docs/screenshots/events-discovery-desktop.png`
+4. `docs/screenshots/events-mobile.png`
+5. `docs/screenshots/event-detail-desktop.png`
+6. `docs/screenshots/event-detail-mobile.png`
+7. `docs/screenshots/organizer-events-desktop.png`
+8. `docs/screenshots/organizer-events-mobile.png`
+9. `docs/screenshots/admin-events-desktop.png`
+10. `docs/screenshots/admin-events-mobile.png`
 
-### Mobile (780×1688 PNG, 390×844 CSS viewport)
-
-- [x] Landing page — `docs/screenshots/landing-mobile.png`
-- [x] Public event discovery — `docs/screenshots/events-mobile.png`
-- [x] Organizer dashboard — `docs/screenshots/organizer-dashboard-mobile.png`
-- [x] Admin dashboard — `docs/screenshots/admin-dashboard-mobile.png`
 
 ## README checklist
 
@@ -130,7 +118,7 @@ All screenshots were captured from the running Gatherly application in a local v
 - [x] Technology stack
 - [x] System architecture
 - [x] Project structure (updated with `SUBMISSION_CHECKLIST.md` and `docs/screenshots/`)
-- [x] Screenshots (all 20 captured images linked; links verified to exist)
+- [x] Screenshots (all 10 captured images linked; links verified to exist)
 - [x] Local installation
 - [x] Backend setup
 - [x] Frontend setup
@@ -144,7 +132,7 @@ All screenshots were captured from the running Gatherly application in a local v
 - [x] Security notes
 - [x] Known limitations (updated with deployment and screenshot-data notes)
 - [x] Internship information (`CIS1077`, Gatherly — Event Management Portal, CODTECH, 4 Weeks)
-- [x] Stage status updated to Stages 1–14; screenshot links checked: 20/20 exist
+- [x] Stage status updated to Stages 1–14; screenshot links checked: 10/10 exist
 
 ## GitHub preparation checklist
 
@@ -157,10 +145,12 @@ All screenshots were captured from the running Gatherly application in a local v
 - [x] No temporary verification scripts or generated test artifacts inside the repository
 - [x] Screenshots stored under `docs/screenshots/` and not ignored
 - [x] Submission checklist and README finalization completed
-- [x] Files reviewed with `git status --short`; nothing staged or committed
-- [ ] Initial commit created — **PENDING**
-- [ ] Push to GitHub — **PENDING**
+- [x] Files reviewed with `git status --short`; no application files are staged or committed in this audit. Local-only untracked file: `README.preview.html`.
+- [x] Initial commit created — **COMPLETED** (`bb70e0d feat: initial Gatherly event management portal with verified full-stack implementation`)
+- [x] Push to GitHub — **COMPLETED** (`main` is up to date with `origin/main`)
 - [ ] GitHub repository description and topics updated on GitHub — **PENDING (text prepared below)**
+
+**Repository Website field:** Leave it blank or set it to a real deployed URL. Do not use `http://localhost:5173`.
 
 **Prepared GitHub repository description:**
 
@@ -202,7 +192,7 @@ No deployment was performed in Stage 14. No live production URLs are hardcoded.
 - Admin creation of events can assign an event to any existing user ID; there is no separate organizer-role check on that admin-only field.
 - Automated accessibility auditing (for example axe/Lighthouse) was not run, though semantic markup and focus-managed dialogs were inspected.
 - Logout and reduced-motion behavior were inspected in code but are not covered by dedicated automated or manual tests.
-- Screenshots use temporary seeded verification data and are not production data.
+- Screenshots use seeded `gatherly_dev_db` development data and are not production data.
 
 ## Internship submission requirements
 
@@ -213,7 +203,7 @@ No deployment was performed in Stage 14. No live production URLs are hardcoded.
 | Organization | CODTECH |
 | Duration | 4 Weeks |
 | README with required sections | COMPLETED |
-| Application screenshots | COMPLETED — 20 real captures in `docs/screenshots/` |
+| Application screenshots | COMPLETED — 10 real captures in `docs/screenshots/` |
 | Feature verification and test results | COMPLETED — recorded in this checklist |
 | Deployment checklist | COMPLETED — `DEPLOYMENT_CHECKLIST.md` |
 | Initial Git commit | PENDING — recommended message above; nothing staged or committed |

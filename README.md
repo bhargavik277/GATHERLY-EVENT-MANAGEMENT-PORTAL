@@ -169,7 +169,7 @@ Screenshots are from the running application using seeded `gatherly_dev_db` data
 - Backend `pytest`: 97 passed (9 files)
 - Frontend `npm test`: 35 passed (7 test files)
 - Frontend `npm run lint`: Clean
-- Frontend `npm run build`: Production build succeeded in ~8.11 s, no errors
+- Frontend `npm run build`: Production build successfully, no errors
 - Development seed data: 14 event image records referencing 9 local photograph files under `frontend/public/images/events/*.jpg`.
 
----End of README*
+---End of README
