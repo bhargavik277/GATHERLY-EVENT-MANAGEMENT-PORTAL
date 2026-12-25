@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { eventsApi } from '../lib/apiClient.js';
 import Button from './ui/Button.jsx';
 import Card from './ui/Card.jsx';
@@ -130,12 +131,14 @@ export default function EventForm({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {submitError && (
-        <div
+        <motion.div
           role="alert"
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
           className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
         >
           {submitError}
-        </div>
+        </motion.div>
       )}
 
       <Card className="space-y-4 p-6">
@@ -297,11 +300,12 @@ export default function EventForm({
               {categories.map((cat) => {
                 const selected = selectedCategoryIds.includes(cat.id);
                 return (
-                  <button
+                  <motion.button
                     key={cat.id}
                     type="button"
                     disabled={disabled}
                     aria-pressed={selected}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => toggleCategory(cat.id)}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
                       selected
@@ -310,7 +314,7 @@ export default function EventForm({
                     }`}
                   >
                     {cat.name}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

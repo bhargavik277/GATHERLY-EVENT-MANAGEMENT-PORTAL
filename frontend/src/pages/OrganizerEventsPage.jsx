@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../lib/motion.js";
+import EventPhoto from '../components/EventPhoto.jsx';
+import { resolveEventImage } from '../lib/eventImages.js';
 import { eventsApi } from '../lib/apiClient.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import AppShell from '../components/AppShell.jsx';
@@ -106,7 +110,12 @@ export default function OrganizerEventsPage() {
   return (
     <AppShell>
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: EASE_OUT }}
+          className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+        >
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-violet-400">
               Event Management
@@ -127,7 +136,7 @@ export default function OrganizerEventsPage() {
             <Plus className="h-4 w-4" />
             Create Event
           </Link>
-        </div>
+        </motion.div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-12">
           <div className="relative sm:col-span-6">
@@ -241,7 +250,14 @@ export default function OrganizerEventsPage() {
                       key={evt.id}
                       className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
                     >
-                      <div className="min-w-0 space-y-1.5">
+                      <EventPhoto
+                        src={resolveEventImage(evt).src}
+                        fallbackSrc={resolveEventImage(evt).fallbackSrc}
+                        alt={resolveEventImage(evt).alt}
+                        loading="lazy"
+                        className="h-16 w-24 shrink-0 rounded-lg border border-white/[0.08] object-cover"
+                      />
+                      <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <EventStatusBadge status={evt.status} />
                           <span

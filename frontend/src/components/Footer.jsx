@@ -1,13 +1,29 @@
+import { motion } from 'framer-motion';
 import { CalendarDays } from 'lucide-react';
+import { EASE_OUT } from '../lib/motion.js';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/[0.06] bg-[#060911]">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <footer className="relative border-t border-white/[0.06] bg-[#060911]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/35 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-1/2 h-48 w-[560px] -translate-x-1/2 rounded-full bg-violet-700/[0.07] blur-[90px]"
+      />
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.5, ease: EASE_OUT }}
+        className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8"
+      >
         <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
           <div className="max-w-xs">
             <div className="flex items-center gap-2.5 text-white">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-blue-500">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-blue-500 shadow-lg shadow-violet-900/30">
                 <CalendarDays className="h-4 w-4 text-white" strokeWidth={2.2} />
               </span>
               <span className="font-display text-base font-bold tracking-tight">Gatherly</span>
@@ -25,17 +41,20 @@ export default function Footer() {
               </h3>
               <ul className="mt-3 space-y-2 text-xs text-slate-400">
                 <li>
-                  <a href="#discover" className="transition-colors hover:text-white">
+                  <a href="#discover" className="link-underline transition-colors hover:text-white">
                     Event Discovery
                   </a>
                 </li>
                 <li>
-                  <a href="#features" className="transition-colors hover:text-white">
+                  <a href="#features" className="link-underline transition-colors hover:text-white">
                     Capabilities
                   </a>
                 </li>
                 <li>
-                  <a href="#how-it-works" className="transition-colors hover:text-white">
+                  <a
+                    href="#how-it-works"
+                    className="link-underline transition-colors hover:text-white"
+                  >
                     How it works
                   </a>
                 </li>
@@ -58,7 +77,7 @@ export default function Footer() {
           <p>&copy; {new Date().getFullYear()} Gatherly. All rights reserved.</p>
           <p>Built with React, FastAPI, and PostgreSQL.</p>
         </div>
-      </div>
+      </motion.div>
     </footer>
   );
 }

@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Calendar, MapPin, Users } from 'lucide-react';
+import { EASE_OUT, hoverLift } from '../lib/motion.js';
+import EventPhoto from './EventPhoto.jsx';
+import { resolveEventImage } from '../lib/eventImages.js';
 
 function formatEventDate(isoString) {
   const date = new Date(isoString);
@@ -14,7 +17,7 @@ function formatEventDate(isoString) {
   });
 }
 
-export default function EventCard({ event, backSearch = '' }) {
+export default function EventCard({ event, backSearch = '', index = 0 }) {
   const capacity = Math.max(Number(event.total_capacity) || 0, 0);
   const confirmed = Math.max(Number(event.confirmed_registrations) || 0, 0);
   const remaining =
@@ -26,42 +29,48 @@ export default function EventCard({ event, backSearch = '' }) {
 
   return (
     <motion.article
-      layout
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: 'easeOut' }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0E1322] transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-500/35 hover:shadow-xl hover:shadow-black/30"
+      transition={{ duration: 0.45, delay: Math.min(index * 0.05, 0.35), ease: EASE_OUT }}
+      whileHover={hoverLift}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0E1322] transition-[border-color,box-shadow] duration-300 hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-950/25"
     >
       <Link
         to={`/events/${event.id}`}
         state={{ fromSearch: backSearch }}
         className="relative block aspect-[16/9] w-full overflow-hidden border-b border-white/[0.06] bg-gradient-to-br from-violet-600/25 via-indigo-950/60 to-blue-900/30"
       >
-        {event.primary_image_url ? (
-          <img
-            src={event.primary_image_url}
-            alt={event.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col justify-between p-4">
-            <span className="inline-flex w-fit rounded-md border border-white/10 bg-black/30 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 backdrop-blur-sm">
-              {event.organizer?.full_name || 'Gatherly Event'}
-            </span>
-            <p className="line-clamp-2 font-display text-sm font-bold text-white/90">
-              {event.title}
-            </p>
-          </div>
-        )}
+        <EventPhoto
+          src={resolveEventImage(event).src}
+          fallbackSrc={resolveEventImage(event).fallbackSrc}
+          alt={resolveEventImage(event).alt}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
+        />
+        <div className="pointer-events-none absolute left-3 top-3 inline-flex w-fit rounded-md border border-white/10 bg-black/40 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 backdrop-blur-sm">
+          {event.organizer?.full_name || 'Gatherly Event'}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
 
         <span
-          className={`absolute right-3 top-3 rounded-md border px-2 py-0.5 text-[11px] font-semibold backdrop-blur-sm ${
+          className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold backdrop-blur-sm ${
             isFull
               ? 'border-amber-500/30 bg-amber-950/75 text-amber-200'
               : 'border-emerald-500/30 bg-emerald-950/75 text-emerald-200'
           }`}
         >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              isFull ? 'bg-amber-300' : 'bg-emerald-300 motion-safe:animate-pulse'
+            }`}
+          />
           {isFull ? 'Full' : `${remaining} left`}
         </span>
       </Link>
@@ -117,17 +126,22 @@ export default function EventCard({ event, backSearch = '' }) {
               className="inline-flex items-center gap-1 font-semibold text-violet-400 transition-colors hover:text-violet-300"
             >
               View details
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-            <div
-              className={`h-full rounded-full transition-all ${
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${fillPercent}%` }}
+              transition={{ duration: 0.8, delay: 0.15 + Math.min(index * 0.05, 0.35), ease: EASE_OUT }}
+              className={`h-full rounded-full ${
                 isFull
                   ? 'bg-amber-500/80'
                   : 'bg-gradient-to-r from-violet-500 to-blue-500'
               }`}
-              style={{ width: `${fillPercent}%` }}
             />
           </div>
         </div>

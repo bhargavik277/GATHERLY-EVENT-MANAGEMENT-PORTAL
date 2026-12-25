@@ -1,7 +1,9 @@
+import { motion } from 'framer-motion';
+import { EASE_OUT } from '../lib/motion.js';
 import Card from './ui/Card.jsx';
 
 /**
- * Lightweight accessible chart primitives built with SVG and Tailwind.
+ * Lightweight accessible chart primitives built with SVG, Framer Motion and Tailwind.
  * No external charting dependency is required.
  */
 
@@ -41,8 +43,8 @@ export function DonutChart({ data = [], total = 0, ariaLabel = '', emptyMessage 
           strokeWidth="14"
           className="stroke-white/[0.06]"
         />
-        {arcs.map((arc) => (
-          <circle
+        {arcs.map((arc, index) => (
+          <motion.circle
             key={arc.label}
             cx="60"
             cy="60"
@@ -50,13 +52,18 @@ export function DonutChart({ data = [], total = 0, ariaLabel = '', emptyMessage 
             fill="none"
             strokeWidth="14"
             pathLength="100"
-            strokeDasharray={`${arc.percent} ${100 - arc.percent}`}
+            initial={{ strokeDasharray: '0 100' }}
+            whileInView={{
+              strokeDasharray: `${arc.percent} ${100 - arc.percent}`,
+            }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.85, delay: index * 0.1, ease: EASE_OUT }}
             strokeDashoffset={-arc.offset}
             transform="rotate(-90 60 60)"
             className={arc.strokeClass || 'stroke-violet-400'}
           >
             <title>{`${arc.label}: ${arc.value} (${arc.percent.toFixed(1)}%)`}</title>
-          </circle>
+          </motion.circle>
         ))}
         <text
           x="60"
@@ -74,8 +81,15 @@ export function DonutChart({ data = [], total = 0, ariaLabel = '', emptyMessage 
       </svg>
 
       <ul className="w-full max-w-[220px] space-y-2">
-        {arcs.map((arc) => (
-          <li key={arc.label} className="flex items-center justify-between gap-3 text-xs">
+        {arcs.map((arc, index) => (
+          <motion.li
+            key={arc.label}
+            initial={{ opacity: 0, x: -6 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.3, delay: 0.15 + index * 0.06, ease: EASE_OUT }}
+            className="flex items-center justify-between gap-3 text-xs"
+          >
             <span className="flex items-center gap-2 text-slate-300">
               <span
                 className={`h-2.5 w-2.5 shrink-0 rounded-full ${arc.colorClass || 'bg-violet-400'}`}
@@ -88,7 +102,7 @@ export function DonutChart({ data = [], total = 0, ariaLabel = '', emptyMessage 
                 ({arc.percent.toFixed(1)}%)
               </span>
             </span>
-          </li>
+          </motion.li>
         ))}
       </ul>
     </div>
@@ -115,7 +129,7 @@ export function HorizontalBarChart({
 
   return (
     <div role="img" aria-label={ariaLabel} className="space-y-3.5">
-      {items.map((item) => {
+      {items.map((item, index) => {
         const value = Number(item.value) || 0;
         const widthPercent = Math.min(Math.max((value / safeMax) * 100, 0), 100);
         return (
@@ -130,9 +144,12 @@ export function HorizontalBarChart({
               </span>
             </div>
             <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
-              <div
-                className={`h-full rounded-full ${item.colorClass || 'bg-violet-500'} motion-safe:transition-[width] motion-safe:duration-500`}
-                style={{ width: `${widthPercent}%` }}
+              <motion.div
+                initial={{ width: 0 }}
+                whileInView={{ width: `${widthPercent}%` }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.75, delay: Math.min(index * 0.05, 0.3), ease: EASE_OUT }}
+                className={`h-full rounded-full ${item.colorClass || 'bg-violet-500'}`}
               />
             </div>
           </div>
@@ -144,10 +161,18 @@ export function HorizontalBarChart({
 
 export function ChartPanel({ title, subtitle, children, className = '' }) {
   return (
-    <Card className={`p-5 sm:p-6 ${className}`}>
-      <h2 className="font-display text-base font-bold text-white">{title}</h2>
-      {subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}
-      <div className="mt-5">{children}</div>
-    </Card>
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.5, ease: EASE_OUT }}
+      className={className}
+    >
+      <Card className="h-full p-5 transition-colors duration-300 hover:border-white/[0.14] sm:p-6">
+        <h2 className="font-display text-base font-bold text-white">{title}</h2>
+        {subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}
+        <div className="mt-5">{children}</div>
+      </Card>
+    </motion.div>
   );
 }

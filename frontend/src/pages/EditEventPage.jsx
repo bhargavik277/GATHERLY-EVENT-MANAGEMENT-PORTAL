@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Globe, Trash2, XCircle } from 'lucide-react';
+import { ArrowLeft, Globe, Trash2, XCircle } from "lucide-react";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../lib/motion.js";
 import { eventsApi } from '../lib/apiClient.js';
 import AppShell from '../components/AppShell.jsx';
 import EventForm from '../components/EventForm.jsx';
@@ -128,7 +130,12 @@ export default function EditEventPage() {
 
         {!isLoading && !loadError && event && (
           <div className="mt-6 space-y-8">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: EASE_OUT }}
+              className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"
+            >
               <div>
                 <div className="flex items-center gap-2.5">
                   <EventStatusBadge status={event.status} />
@@ -178,7 +185,7 @@ export default function EditEventPage() {
                   </Button>
                 )}
               </div>
-            </div>
+            </motion.div>
 
             {feedback && (
               <div

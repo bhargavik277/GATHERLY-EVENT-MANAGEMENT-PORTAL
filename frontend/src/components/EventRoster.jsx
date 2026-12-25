@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Users } from "lucide-react";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../lib/motion.js";
 import { registrationsApi } from '../lib/apiClient.js';
 import Button from './ui/Button.jsx';
 import Card from './ui/Card.jsx';
@@ -47,7 +49,12 @@ export default function EventRoster({ eventId }) {
 
   return (
     <Card className="p-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: EASE_OUT }}
+        className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
+      >
         <div>
           <h2 className="flex items-center gap-2 font-display text-lg font-bold text-white">
             <Users className="h-5 w-5 text-violet-400" />
@@ -71,7 +78,7 @@ export default function EventRoster({ eventId }) {
           <option value="CONFIRMED">Confirmed</option>
           <option value="CANCELLED">Cancelled</option>
         </select>
-      </div>
+      </motion.div>
 
       <div className="mt-5">
         {isLoading && (

@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { eventsApi } from '../lib/apiClient.js';
+import EventPhoto from './EventPhoto.jsx';
+import { resolveEventImage } from '../lib/eventImages.js';
 import Button from './ui/Button.jsx';
 import Card from './ui/Card.jsx';
 import ConfirmDialog from './ui/ConfirmDialog.jsx';
@@ -72,9 +75,9 @@ export default function EventImageManager({ eventId, images = [], onChange }) {
       </p>
 
       {error && (
-        <p role="alert" className="mt-4 text-xs font-medium text-red-400">
+        <motion.p role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-4 text-xs font-medium text-red-400">
           {error}
-        </p>
+        </motion.p>
       )}
 
       <form onSubmit={handleAdd} className="mt-5 grid gap-3 sm:grid-cols-12 sm:items-end">
@@ -123,9 +126,11 @@ export default function EventImageManager({ eventId, images = [], onChange }) {
               key={img.id}
               className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0F1C]"
             >
-              <img
+              <EventPhoto
                 src={img.image_url}
+                fallbackSrc={resolveEventImage({ title: img.alt_text }).fallbackSrc}
                 alt={img.alt_text}
+                loading="lazy"
                 className="aspect-[16/9] w-full object-cover"
               />
               <div className="flex items-center justify-between gap-2 p-3">

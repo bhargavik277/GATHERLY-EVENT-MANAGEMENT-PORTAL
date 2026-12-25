@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   Calendar,
@@ -11,7 +12,10 @@ import {
   Users,
 } from 'lucide-react';
 import { eventsApi, registrationsApi } from '../lib/apiClient.js';
+import EventPhoto from '../components/EventPhoto.jsx';
+import { resolveEventImage } from '../lib/eventImages.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { EASE_OUT, fadeUp, staggerContainer } from '../lib/motion.js';
 import AppShell from '../components/AppShell.jsx';
 import EventRoster from '../components/EventRoster.jsx';
 import RegistrationStatusBadge from '../components/RegistrationStatusBadge.jsx';
@@ -217,278 +221,328 @@ export default function EventDetailPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <Link
-          to={backHref}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to events
-        </Link>
+      <div className="relative isolate overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 subtle-grid-fade opacity-40"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 right-1/4 -z-10 h-[320px] w-[520px] rounded-full bg-violet-700/[0.1] blur-[110px]"
+        />
 
-        {isLoading && (
-          <div className="mt-8 grid gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-8">
-              <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
-              <Skeleton className="h-9 w-3/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-            </div>
-            <div className="lg:col-span-4">
-              <Skeleton className="h-64 w-full rounded-2xl" />
-            </div>
-          </div>
-        )}
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <Link
+            to={backHref}
+            className="group inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+            Back to events
+          </Link>
 
-        {!isLoading && error && (
-          <div className="mt-8">
-            <ErrorState
-              title={error.status === 404 ? 'Event not found' : 'Could not load event'}
-              message={
-                error.status === 404
-                  ? 'This event does not exist or is not currently available.'
-                  : error.message
-              }
-              onRetry={error.status === 404 ? null : loadDetail}
-            />
-          </div>
-        )}
-
-        {!isLoading && !error && event && (
-          <>
+          {isLoading && (
             <div className="mt-8 grid gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-violet-600/20 via-indigo-950/50 to-blue-900/25">
-                  {activeImage ? (
-                    <img
-                      src={activeImage.image_url}
-                      alt={activeImage.alt_text || event.title}
-                      className="aspect-[16/9] w-full object-cover"
+              <div className="space-y-4 lg:col-span-8">
+                <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
+                <Skeleton className="h-9 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+              </div>
+              <div className="lg:col-span-4">
+                <Skeleton className="h-64 w-full rounded-2xl" />
+              </div>
+            </div>
+          )}
+
+          {!isLoading && error && (
+            <div className="mt-8">
+              <ErrorState
+                title={error.status === 404 ? 'Event not found' : 'Could not load event'}
+                message={
+                  error.status === 404
+                    ? 'This event does not exist or is not currently available.'
+                    : error.message
+                }
+                onRetry={error.status === 404 ? null : loadDetail}
+              />
+            </div>
+          )}
+
+          {!isLoading && !error && event && (
+            <>
+              <motion.div
+                variants={staggerContainer(0.08)}
+                initial="hidden"
+                animate="visible"
+                className="mt-8 grid gap-8 lg:grid-cols-12"
+              >
+                <motion.div variants={fadeUp} className="lg:col-span-8">
+                  <div className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-violet-600/20 via-indigo-950/50 to-blue-900/25 shadow-2xl shadow-black/30">
+                    <EventPhoto
+                      key={activeImage?.id || selectedImageIdx}
+                      src={activeImage?.image_url || resolveEventImage(event).src}
+                      fallbackSrc={resolveEventImage(event).fallbackSrc}
+                      alt={activeImage?.alt_text || resolveEventImage(event).alt}
+                      loading="eager"
+                      className="aspect-[16/9] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
-                  ) : (
-                    <div className="flex aspect-[16/9] w-full items-center justify-center p-8 text-center">
-                      <p className="font-display text-2xl font-bold text-white/80">
-                        {event.title}
-                      </p>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    />
+                  </div>
+
+                  {images.length > 1 && (
+                    <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
+                      {images.map((img, idx) => (
+                        <motion.button
+                          key={img.id || idx}
+                          type="button"
+                          whileHover={{ y: -2 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => setSelectedImageIdx(idx)}
+                          aria-label={`View image ${idx + 1}`}
+                          className={`shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity,box-shadow] duration-200 ${
+                            idx === selectedImageIdx
+                              ? 'border-violet-500 ring-2 ring-violet-500/30'
+                              : 'border-white/10 opacity-70 hover:opacity-100'
+                          }`}
+                        >
+                          <EventPhoto
+                            src={img.image_url}
+                            fallbackSrc={resolveEventImage(event).fallbackSrc}
+                            alt={img.alt_text || `Thumbnail ${idx + 1}`}
+                            loading="lazy"
+                            className="h-14 w-24 object-cover"
+                          />
+                        </motion.button>
+                      ))}
                     </div>
                   )}
-                </div>
 
-                {images.length > 1 && (
-                  <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
-                    {images.map((img, idx) => (
-                      <button
-                        key={img.id || idx}
-                        type="button"
-                        onClick={() => setSelectedImageIdx(idx)}
-                        aria-label={`View image ${idx + 1}`}
-                        className={`shrink-0 overflow-hidden rounded-lg border transition-all ${
-                          idx === selectedImageIdx
-                            ? 'border-violet-500 ring-2 ring-violet-500/30'
-                            : 'border-white/10 opacity-70 hover:opacity-100'
-                        }`}
-                      >
-                        <img
-                          src={img.image_url}
-                          alt={img.alt_text || `Thumbnail ${idx + 1}`}
-                          className="h-14 w-24 object-cover"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div className="mt-6 flex flex-wrap items-center gap-2">
-                  {event.categories?.map((cat) => (
-                    <span
-                      key={cat.id || cat.name}
-                      className="rounded-md border border-violet-500/25 bg-violet-500/10 px-2.5 py-0.5 text-xs font-medium capitalize text-violet-300"
-                    >
-                      {cat.name}
-                    </span>
-                  ))}
-                  {event.status && event.status !== 'PUBLISHED' && (
-                    <span className="rounded-md border border-amber-500/25 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-200">
-                      {event.status}
-                    </span>
-                  )}
-                </div>
-
-                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                  {event.title}
-                </h1>
-
-                <div className="mt-6 whitespace-pre-line text-sm leading-relaxed text-slate-300 sm:text-base">
-                  {event.description}
-                </div>
-              </div>
-
-              <aside className="space-y-5 lg:col-span-4">
-                <Card className="p-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base font-bold text-white">Event details</h2>
-                    {event.status === 'PUBLISHED' && (
+                  <div className="mt-6 flex flex-wrap items-center gap-2">
+                    {event.categories?.map((cat) => (
                       <span
-                        className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${availMeta.tone}`}
+                        key={cat.id || cat.name}
+                        className="rounded-md border border-violet-500/25 bg-violet-500/10 px-2.5 py-0.5 text-xs font-medium capitalize text-violet-300"
                       >
-                        {availMeta.text}
+                        {cat.name}
+                      </span>
+                    ))}
+                    {event.status && event.status !== 'PUBLISHED' && (
+                      <span className="rounded-md border border-amber-500/25 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-200">
+                        {event.status}
                       </span>
                     )}
                   </div>
 
-                  <dl className="mt-5 space-y-4 text-sm">
-                    <div className="flex items-start gap-3">
-                      <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
-                      <div>
-                        <dt className="text-xs text-slate-400">Starts</dt>
-                        <dd className="font-medium text-white">
-                          {formatDateTime(event.start_datetime)}
-                        </dd>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Clock className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
-                      <div>
-                        <dt className="text-xs text-slate-400">Ends</dt>
-                        <dd className="font-medium text-white">
-                          {formatDateTime(event.end_datetime)}
-                        </dd>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
-                      <div>
-                        <dt className="text-xs text-slate-400">Location</dt>
-                        <dd className="font-medium text-white">{event.venue}</dd>
-                        <dd className="text-xs text-slate-400">{event.city}</dd>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <User className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
-                      <div>
-                        <dt className="text-xs text-slate-400">Organized by</dt>
-                        <dd className="font-medium text-white">
-                          {event.organizer?.full_name || 'Gatherly Organizer'}
-                        </dd>
-                      </div>
-                    </div>
-                  </dl>
+                  <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                    {event.title}
+                  </h1>
 
-                  <div className="mt-6 border-t border-white/[0.07] pt-5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1.5 text-slate-300">
-                        <Users className="h-3.5 w-3.5 text-slate-400" />
-                        {confirmed} / {totalCapacity} registered
-                      </span>
-                      <span className="font-semibold text-white">{remaining} remaining</span>
-                    </div>
-                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                      <div
-                        className={`h-full rounded-full ${
-                          remaining === 0
-                            ? 'bg-amber-500/80'
-                            : 'bg-gradient-to-r from-violet-500 to-blue-500'
-                        }`}
-                        style={{ width: `${fillPercent}%` }}
-                      />
-                    </div>
-                    <p className="mt-2.5 text-xs text-slate-400">
-                      Registration deadline: {formatDateTime(event.registration_deadline)}
-                    </p>
+                  <div className="mt-6 whitespace-pre-line text-sm leading-relaxed text-slate-300 sm:text-base">
+                    {event.description}
                   </div>
+                </motion.div>
 
-                  {actionFeedback && (
+                <motion.aside variants={fadeUp} className="space-y-5 lg:col-span-4">
+                  <Card className="glass-panel-strong relative overflow-hidden p-6">
                     <div
-                      role={actionFeedback.type === 'error' ? 'alert' : 'status'}
-                      className={`mt-5 rounded-lg border px-3 py-2.5 text-xs ${
-                        actionFeedback.type === 'error'
-                          ? 'border-red-500/30 bg-red-500/10 text-red-200'
-                          : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-200'
-                      }`}
-                    >
-                      <p>{actionFeedback.message}</p>
-                      {actionFeedback.type === 'success' && (
-                        <Link
-                          to="/my-registrations"
-                          className="mt-1.5 inline-block font-semibold underline hover:text-white"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent via-violet-400/60 to-transparent"
+                    />
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-display text-base font-bold text-white">Event details</h2>
+                      {event.status === 'PUBLISHED' && (
+                        <motion.span
+                          initial={{ opacity: 0, scale: 0.94 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${availMeta.tone}`}
                         >
-                          View My Registrations
-                        </Link>
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              availStatusKey === 'OPEN'
+                                ? 'bg-emerald-300 motion-safe:animate-pulse'
+                                : availStatusKey === 'FULL'
+                                  ? 'bg-amber-300'
+                                  : 'bg-slate-400'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {availMeta.text}
+                        </motion.span>
                       )}
                     </div>
-                  )}
 
-                  {event.status === 'PUBLISHED' && (
-                    <div className="mt-6 space-y-2.5">
-                      {!isAuthenticated && (
-                        <Button
-                          className="w-full"
-                          disabled={!isAvailable}
-                          onClick={handleGuestRegister}
-                        >
-                          <Ticket className="h-4 w-4" />
-                          {isAvailable ? 'Sign in to register' : availMeta.text}
-                        </Button>
-                      )}
-
-                      {isAuthenticated && user?.role === 'ATTENDEE' && isConfirmedAttendee && (
-                        <div className="space-y-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3.5">
-                          <div className="flex items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200">
-                              <CheckCircle2 className="h-4 w-4" />
-                              You&apos;re registered
-                            </span>
-                            <RegistrationStatusBadge status="CONFIRMED" />
-                          </div>
-                          <div className="flex flex-col gap-2">
-                            <Link
-                              to="/my-registrations"
-                              className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-white/[0.08]"
-                            >
-                              View My Registrations
-                            </Link>
-                            {!hasStarted && (
-                              <Button
-                                variant="danger"
-                                size="sm"
-                                className="w-full"
-                                onClick={() => setConfirmCancelOpen(true)}
-                              >
-                                Cancel Registration
-                              </Button>
-                            )}
-                          </div>
+                    <dl className="mt-5 space-y-4 text-sm">
+                      <div className="flex items-start gap-3">
+                        <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
+                        <div>
+                          <dt className="text-xs text-slate-400">Starts</dt>
+                          <dd className="font-medium text-white">
+                            {formatDateTime(event.start_datetime)}
+                          </dd>
                         </div>
-                      )}
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
+                        <div>
+                          <dt className="text-xs text-slate-400">Ends</dt>
+                          <dd className="font-medium text-white">
+                            {formatDateTime(event.end_datetime)}
+                          </dd>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
+                        <div>
+                          <dt className="text-xs text-slate-400">Location</dt>
+                          <dd className="font-medium text-white">{event.venue}</dd>
+                          <dd className="text-xs text-slate-400">{event.city}</dd>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <User className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
+                        <div>
+                          <dt className="text-xs text-slate-400">Organized by</dt>
+                          <dd className="font-medium text-white">
+                            {event.organizer?.full_name || 'Gatherly Organizer'}
+                          </dd>
+                        </div>
+                      </div>
+                    </dl>
 
-                      {isAuthenticated && user?.role === 'ATTENDEE' && !isConfirmedAttendee && (
-                        <Button
-                          className="w-full"
-                          disabled={!isAvailable || isSubmitting}
-                          isLoading={isSubmitting}
-                          onClick={() => setConfirmRegisterOpen(true)}
-                        >
-                          <Ticket className="h-4 w-4" />
-                          {isAvailable
-                            ? myRegistration?.status === 'CANCELLED'
-                              ? 'Register Again'
-                              : 'Register Now'
-                            : availMeta.text}
-                        </Button>
-                      )}
+                    <div className="mt-6 border-t border-white/[0.07] pt-5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="flex items-center gap-1.5 text-slate-300">
+                          <Users className="h-3.5 w-3.5 text-slate-400" />
+                          {confirmed} / {totalCapacity} registered
+                        </span>
+                        <span className="font-semibold text-white">{remaining} remaining</span>
+                      </div>
+                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${fillPercent}%` }}
+                          transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.15 }}
+                          className={`h-full rounded-full ${
+                            remaining === 0
+                              ? 'bg-amber-500/80'
+                              : 'bg-gradient-to-r from-violet-500 to-blue-500'
+                          }`}
+                        />
+                      </div>
+                      <p className="mt-2.5 text-xs text-slate-400">
+                        Registration deadline: {formatDateTime(event.registration_deadline)}
+                      </p>
                     </div>
-                  )}
-                </Card>
-              </aside>
-            </div>
 
-            {canViewRoster && (
-              <div className="mt-10">
-                <EventRoster eventId={event.id} />
-              </div>
-            )}
-          </>
-        )}
+                    {actionFeedback && (
+                      <motion.div
+                        role={actionFeedback.type === 'error' ? 'alert' : 'status'}
+                        initial={{ opacity: 0, y: -6, scale: 0.99 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.25, ease: EASE_OUT }}
+                        className={`mt-5 rounded-lg border px-3 py-2.5 text-xs ${
+                          actionFeedback.type === 'error'
+                            ? 'border-red-500/30 bg-red-500/10 text-red-200'
+                            : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-200'
+                        }`}
+                      >
+                        <p>{actionFeedback.message}</p>
+                        {actionFeedback.type === 'success' && (
+                          <Link
+                            to="/my-registrations"
+                            className="mt-1.5 inline-block font-semibold underline hover:text-white"
+                          >
+                            View My Registrations
+                          </Link>
+                        )}
+                      </motion.div>
+                    )}
+
+                    {event.status === 'PUBLISHED' && (
+                      <div className="mt-6 space-y-2.5">
+                        {!isAuthenticated && (
+                          <Button
+                            className="w-full"
+                            disabled={!isAvailable}
+                            onClick={handleGuestRegister}
+                          >
+                            <Ticket className="h-4 w-4" />
+                            {isAvailable ? 'Sign in to register' : availMeta.text}
+                          </Button>
+                        )}
+
+                        {isAuthenticated && user?.role === 'ATTENDEE' && isConfirmedAttendee && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.35, ease: EASE_OUT }}
+                            className="space-y-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3.5"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200">
+                                <CheckCircle2 className="h-4 w-4" />
+                                You&apos;re registered
+                              </span>
+                              <RegistrationStatusBadge status="CONFIRMED" />
+                            </div>
+                            <div className="flex flex-col gap-2">
+                              <Link
+                                to="/my-registrations"
+                                className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-white/[0.08]"
+                              >
+                                View My Registrations
+                              </Link>
+                              {!hasStarted && (
+                                <Button
+                                  variant="danger"
+                                  size="sm"
+                                  className="w-full"
+                                  onClick={() => setConfirmCancelOpen(true)}
+                                >
+                                  Cancel Registration
+                                </Button>
+                              )}
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {isAuthenticated && user?.role === 'ATTENDEE' && !isConfirmedAttendee && (
+                          <Button
+                            className="w-full"
+                            disabled={!isAvailable || isSubmitting}
+                            isLoading={isSubmitting}
+                            onClick={() => setConfirmRegisterOpen(true)}
+                          >
+                            <Ticket className="h-4 w-4" />
+                            {isAvailable
+                              ? myRegistration?.status === 'CANCELLED'
+                                ? 'Register Again'
+                                : 'Register Now'
+                              : availMeta.text}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </Card>
+                </motion.aside>
+              </motion.div>
+
+              {canViewRoster && (
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.15, ease: EASE_OUT }}
+                  className="mt-10"
+                >
+                  <EventRoster eventId={event.id} />
+                </motion.div>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       <ConfirmDialog

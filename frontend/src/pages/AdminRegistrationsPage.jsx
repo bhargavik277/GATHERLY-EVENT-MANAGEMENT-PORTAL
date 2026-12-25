@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../lib/motion.js";
 import { adminApi, eventsApi } from '../lib/apiClient.js';
 import AdminLayout from '../components/AdminLayout.jsx';
 import RegistrationStatusBadge from '../components/RegistrationStatusBadge.jsx';
@@ -78,7 +80,12 @@ export default function AdminRegistrationsPage() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE_OUT }}
+        className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+      >
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-white">
             Registrations
@@ -122,7 +129,7 @@ export default function AdminRegistrationsPage() {
             </Button>
           )}
         </div>
-      </div>
+      </motion.div>
 
       <Card className="mt-6 overflow-hidden p-5">
         {isLoading && (

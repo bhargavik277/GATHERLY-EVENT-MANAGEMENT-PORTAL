@@ -1,3 +1,6 @@
+import { motion } from 'framer-motion';
+import { EASE_OUT } from '../lib/motion.js';
+
 const STYLES = {
   DRAFT: 'border-slate-500/30 bg-slate-500/15 text-slate-300',
   PUBLISHED: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
@@ -17,10 +20,14 @@ export default function EventStatusBadge({ status }) {
   const label = LABELS[status] || status || 'Unknown';
 
   return (
-    <span
+    <motion.span
+      key={status}
+      initial={{ opacity: 0, scale: 0.94 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.22, ease: EASE_OUT }}
       className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${tone}`}
     >
       {label}
-    </span>
+    </motion.span>
   );
 }

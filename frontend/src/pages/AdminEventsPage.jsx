@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Plus, Search, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Search, Users } from "lucide-react";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../lib/motion.js";
+import EventPhoto from '../components/EventPhoto.jsx';
+import { resolveEventImage } from '../lib/eventImages.js';
 import { eventsApi } from '../lib/apiClient.js';
 import AdminLayout from '../components/AdminLayout.jsx';
 import EventRoster from '../components/EventRoster.jsx';
@@ -108,7 +112,12 @@ export default function AdminEventsPage() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE_OUT }}
+        className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+      >
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-white">All Events</h1>
           <p className="mt-2 text-sm text-slate-400">
@@ -122,7 +131,7 @@ export default function AdminEventsPage() {
           <Plus className="h-4 w-4" />
           Create Event
         </Link>
-      </div>
+      </motion.div>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -202,9 +211,16 @@ export default function AdminEventsPage() {
           !error &&
           events.map((evt) => (
             <div key={evt.id} className="space-y-2">
-              <Card className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
+              <Card className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"                    >
+                      <EventPhoto
+                        src={resolveEventImage(evt).src}
+                        fallbackSrc={resolveEventImage(evt).fallbackSrc}
+                        alt={resolveEventImage(evt).alt}
+                        loading="lazy"
+                        className="h-16 w-24 shrink-0 rounded-lg border border-white/[0.08] object-cover"
+                      />
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
                     <EventStatusBadge status={evt.status} />
                     <span className="text-xs text-slate-400">
                       {evt.organizer?.full_name} · {evt.venue}, {evt.city}

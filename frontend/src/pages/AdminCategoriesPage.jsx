@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../lib/motion.js";
 import { eventsApi } from '../lib/apiClient.js';
 import AdminLayout from '../components/AdminLayout.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -102,13 +104,17 @@ export default function AdminCategoriesPage() {
 
   return (
     <AdminLayout>
-      <div>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE_OUT }}
+      >
         <h1 className="font-display text-3xl font-bold tracking-tight text-white">Categories</h1>
         <p className="mt-2 text-sm text-slate-400">
           Create, edit, and remove event categories. Categories assigned to events cannot be
           deleted.
         </p>
-      </div>
+      </motion.div>
 
       <Card className="mt-6 p-6">
         <h2 className="font-display text-base font-bold text-white">

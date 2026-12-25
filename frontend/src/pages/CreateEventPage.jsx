@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from "lucide-react";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../lib/motion.js";
 import { eventsApi } from '../lib/apiClient.js';
 import AppShell from '../components/AppShell.jsx';
 import EventForm from '../components/EventForm.jsx';
@@ -40,14 +42,19 @@ export default function CreateEventPage() {
           Back to events
         </Link>
 
-        <div className="mt-6">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: EASE_OUT }}
+          className="mt-6"
+        >
           <h1 className="font-display text-3xl font-bold tracking-tight text-white">
             Create event
           </h1>
           <p className="mt-2 text-sm text-slate-400">
             New events are saved as drafts first so you can review and publish when ready.
           </p>
-        </div>
+        </motion.div>
 
         <div className="mt-8">
           <EventForm

@@ -4,7 +4,11 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Calendar, MapPin, Users } from 'lucide-react';
 import { eventsApi } from '../lib/apiClient.js';
 import { EVENT_CATEGORIES, SAMPLE_EVENTS } from '../data/sampleEvents.js';
+import { EASE_OUT, hoverLift, staggerCard, staggerContainer } from '../lib/motion.js';
 import EventCard from './EventCard.jsx';
+import EventPhoto from './EventPhoto.jsx';
+import Reveal from './motion/Reveal.jsx';
+import { resolveEventImage } from '../lib/eventImages.js';
 
 export default function EventPreview() {
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -33,9 +37,14 @@ export default function EventPreview() {
       : SAMPLE_EVENTS.filter((event) => event.category === selectedCategory);
 
   return (
-    <section id="discover" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div>
+    <section id="discover" className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-10 h-72 w-[680px] -translate-x-1/2 rounded-full bg-violet-700/[0.07] blur-[110px]"
+      />
+
+      <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <Reveal>
           <p className="text-xs font-semibold uppercase tracking-widest text-violet-400">
             {hasLiveEvents ? 'Upcoming Live Events' : 'Discovery Preview'}
           </p>
@@ -47,53 +56,72 @@ export default function EventPreview() {
               ? 'Published events from the Gatherly platform, ordered by soonest start date.'
               : 'Explore how attendees browse, filter, and track live seat availability. Sample listings illustrate the discovery experience.'}
           </p>
-        </div>
+        </Reveal>
 
         {hasLiveEvents ? (
-          <Link
-            to="/events"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-400 transition-colors hover:text-violet-300"
-          >
-            Browse all events
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <Reveal delay={0.08}>
+            <Link
+              to="/events"
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-violet-400 transition-colors hover:text-violet-300"
+            >
+              Browse all events
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </Link>
+          </Reveal>
         ) : (
-          <div
-            role="tablist"
-            aria-label="Filter sample events by category"
-            className="flex flex-wrap gap-2"
-          >
-            {EVENT_CATEGORIES.map((category) => {
-              const isActive = category === selectedCategory;
-              return (
-                <button
-                  key={category}
-                  role="tab"
-                  type="button"
-                  aria-selected={isActive}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                    isActive
-                      ? 'bg-violet-600 text-white shadow-sm shadow-violet-950/50'
-                      : 'border border-white/[0.08] bg-white/[0.02] text-slate-300 hover:border-white/15 hover:text-white'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
+          <Reveal delay={0.08}>
+            <div
+              role="tablist"
+              aria-label="Filter sample events by category"
+              className="flex flex-wrap gap-2"
+            >
+              {EVENT_CATEGORIES.map((category) => {
+                const isActive = category === selectedCategory;
+                return (
+                  <motion.button
+                    key={category}
+                    role="tab"
+                    type="button"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedCategory(category)}
+                    whileTap={{ scale: 0.96 }}
+                    className={`relative rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-200 sm:text-sm ${
+                      isActive
+                        ? 'text-white'
+                        : 'border border-white/[0.08] bg-white/[0.02] text-slate-300 hover:border-white/15 hover:text-white'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="preview-category-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-lg bg-violet-600 shadow-[0_8px_24px_-10px_rgba(124,92,255,0.9)]"
+                      />
+                    )}
+                    <span className="relative">{category}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </Reveal>
         )}
       </div>
 
       {hasLiveEvents ? (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {liveEvents.map((event) => (
-            <EventCard key={event.id} event={event} />
+          {liveEvents.map((event, index) => (
+            <EventCard key={event.id} event={event} index={index} />
           ))}
         </div>
       ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div
+          key={selectedCategory}
+          variants={staggerContainer(0.06)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {filteredSampleEvents.map((event) => {
             const fillPercent = Math.round((event.registered / event.capacity) * 100);
             const remaining = event.capacity - event.registered;
@@ -101,17 +129,23 @@ export default function EventPreview() {
             return (
               <motion.article
                 key={event.id}
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0E1322] transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-500/35 hover:shadow-xl hover:shadow-black/30"
+                variants={staggerCard}
+                whileHover={hoverLift}
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0E1322] transition-[border-color,box-shadow] duration-300 hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-950/25"
               >
-                <div
-                  className={`relative h-32 border-b border-white/[0.06] bg-gradient-to-br ${event.accent} p-4`}
-                >
-                  <div className="flex items-start justify-between">
+                <div className="relative h-36 overflow-hidden border-b border-white/[0.06] bg-[#0B0F1C]">
+                  <EventPhoto
+                    src={resolveEventImage(event).src}
+                    fallbackSrc={resolveEventImage(event).fallbackSrc}
+                    alt={resolveEventImage(event).alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
+                  />
+                  <div className="absolute inset-x-4 top-3 flex items-start justify-between">
                     <span
                       className={`rounded-md border px-2.5 py-0.5 text-xs font-medium ${event.tagColor}`}
                     >
@@ -121,7 +155,7 @@ export default function EventPreview() {
                       {event.format}
                     </span>
                   </div>
-                  <p className="absolute bottom-3 left-4 text-xs font-medium text-slate-200">
+                  <p className="absolute bottom-3 left-4 text-xs font-medium text-slate-200 drop-shadow">
                     {event.organizer}
                   </p>
                 </div>
@@ -151,9 +185,12 @@ export default function EventPreview() {
                       <span className="font-medium text-violet-300">{remaining} left</span>
                     </div>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-violet-500 to-blue-500 transition-all"
-                        style={{ width: `${fillPercent}%` }}
+                      <motion.div
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${fillPercent}%` }}
+                        viewport={{ once: true, amount: 0.4 }}
+                        transition={{ duration: 0.8, ease: EASE_OUT }}
+                        className="h-full rounded-full bg-gradient-to-r from-violet-500 to-blue-500"
                       />
                     </div>
                   </div>
@@ -161,7 +198,7 @@ export default function EventPreview() {
               </motion.article>
             );
           })}
-        </div>
+        </motion.div>
       )}
     </section>
   );

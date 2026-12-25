@@ -1,3 +1,6 @@
+import { motion } from 'framer-motion';
+import { EASE_OUT } from '../../lib/motion.js';
+
 export default function FormField({ id, label, error, hint, required = false, children }) {
   const errorId = error ? `${id}-error` : undefined;
   const hintId = hint ? `${id}-hint` : undefined;
@@ -19,9 +22,16 @@ export default function FormField({ id, label, error, hint, required = false, ch
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-red-400">
+        <motion.p
+          id={errorId}
+          role="alert"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: EASE_OUT }}
+          className="text-xs text-red-400"
+        >
           {error}
-        </p>
+        </motion.p>
       )}
     </div>
   );

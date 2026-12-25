@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../lib/motion.js";
 import { adminApi } from '../lib/apiClient.js';
 import { useDialogFocus } from '../lib/useDialogFocus.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -126,13 +128,16 @@ export default function AdminUsersPage() {
 
   return (
     <AdminLayout>
-      <div>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE_OUT }}
+      >
         <h1 className="font-display text-3xl font-bold tracking-tight text-white">Users</h1>
         <p className="mt-2 text-sm text-slate-400">
           Search, filter, inspect, and manage platform accounts ({total} total).
         </p>
-      </div>
-
+      </motion.div>
       <div className="mt-6 grid gap-3 sm:grid-cols-12">
         <div className="relative sm:col-span-6">
           <Search
