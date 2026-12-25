@@ -86,116 +86,37 @@ The goal was to deliver a functional event‑management system that:
 
 ## 📸 Screenshots and Output Images
 
-All screenshots were captured from the running Gatherly application during local validation. The backend used an isolated in‑memory SQLite database with seeded verification data; the frontend used the real Vite application. No screenshot is a mockup or generated illustration.
+All screenshots were captured from the running Gatherly application during local validation. The backend used an isolated in-memory SQLite database with seeded verification data; the frontend used the real Vite application. No screenshot is a mockup or generated illustration.
 
-### Desktop
+### Landing Page
+<div align="center">
+  <img src="docs/screenshots/landing-desktop.png" alt="Gatherly landing page" width="720" />
+  <br /><sub>Landing page — hero section with featured event photography and upcoming live events</sub>
+</div>
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/landing-desktop.png" alt="Gatherly landing page" width="100%" />
-      <br /><sub><strong>Landing page</strong> — hero section with featured event photography and upcoming live events.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/events-discovery-desktop.png" alt="Event discovery page" width="100%" />
-      <br /><sub><strong>Public event discovery</strong> — populated event cards with category photographs, search, filters, sorting, and availability.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/event-detail-desktop.png" alt="Event details page" width="100%" />
-      <br /><sub><strong>Event details</strong> — cover photograph, schedule, venue, capacity, and registration action.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/my-registrations-desktop.png" alt="Attendee My Registrations page" width="100%" />
-      <br /><sub><strong>My Registrations</strong> — confirmed and cancelled registration states.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/login-desktop.png" alt="Login page" width="100%" />
-      <br /><sub><strong>Login</strong> — JWT sign‑in form.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/register-desktop.png" alt="Registration page" width="100%" />
-      <br /><sub><strong>Registration</strong> — public attendee account creation.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/organizer-dashboard-desktop.png" alt="Organizer dashboard" width="100%" />
-      <br /><sub><strong>Organizer dashboard</strong> — scoped event counts, registration, and capacity metrics.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/organizer-analytics-desktop.png" alt="Organizer analytics charts" width="100%" />
-      <br /><sub><strong>Organizer analytics</strong> — status distributions and per‑event registration charts.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/organizer-events-desktop.png" alt="Organizer event management" width="100%" />
-      <br /><sub><strong>Organizer event management</strong> — event list with cover photographs, lifecycle status, and management actions.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/event-create-desktop.png" alt="Create event form" width="100%" />
-      <br /><sub><strong>Create event</strong> — organizer event form with validation.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/event-edit-desktop.png" alt="Edit event form" width="100%" />
-      <br /><sub><strong>Edit event</strong> — update event details, image URLs, and lifecycle actions.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/admin-dashboard-desktop.png" alt="Admin dashboard" width="100%" />
-      <br /><sub><strong>Admin dashboard</strong> — platform‑wide user, event, and registration metrics.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/admin-users-desktop.png" alt="Admin user management" width="100%" />
-      <br /><sub><strong>Admin user management</strong> — search, filters, roles, and account status.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/admin-events-desktop.png" alt="Admin event management" width="100%" />
-      <br /><sub><strong>Admin event management</strong> — platform-wide event list with cover photographs and moderation actions.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/admin-registrations-desktop.png" alt="Admin registration management" width="100%" />
-      <br /><sub><strong>Admin registration management</strong> — platform‑wide registration records and statuses.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/admin-categories-desktop.png" alt="Admin category management" width="100%" />
-      <br /><sub><strong>Admin category management</strong> — create, edit, and delete event categories.</sub>
-    </td>
-  </tr>
-</table>
+### Event Discovery
+<div align="center">
+  <img src="docs/screenshots/events-discovery-desktop.png" alt="Event discovery page" width="720" />
+  <br /><sub>Public event discovery — populated event cards with category photographs, search, filters, sorting, and availability</sub>
+</div>
 
-### Mobile
+### Event Details
+<div align="center">
+  <img src="docs/screenshots/event-detail-desktop.png" alt="Event details page" width="720" />
+  <br /><sub>Event details — cover photograph, schedule, venue, capacity, and registration action</sub>
+</div>
 
-<table>
-  <tr>
-    <td width="25%" valign="top">
-      <img src="docs/screenshots/landing-mobile.png" alt="Mobile landing page" width="100%" />
-      <br /><sub><strong>Landing</strong></sub>
-    </td>
-    <td width="25%" valign="top">
-      <img src="docs/screenshots/events-mobile.png" alt="Mobile event discovery" width="100%" />
-      <br /><sub><strong>Event discovery</strong></sub>
-    </td>
-    <td width="25%" valign="top">
-      <img src="docs/screenshots/organizer-dashboard-mobile.png" alt="Mobile organizer dashboard" width="100%" />
-      <br /><sub><strong>Organizer dashboard</strong></sub>
-    </td>
-    <td width="25%" valign="top">
-      <img src="docs/screenshots/admin-dashboard-mobile.png" alt="Mobile admin dashboard" width="100%" />
-      <br /><sub><strong>Admin dashboard</strong></sub>
-    </td>
-  </tr>
-</table>
+### Organizer Dashboard
+<div align="center">
+  <img src="docs/screenshots/organizer-events-desktop.png" alt="Organizer event management" width="720" />
+  <br /><sub>Organizer event management — event list with cover photographs, lifecycle status, and management actions</sub>
+</div>
 
+### Admin Events Management
+<div align="center">
+  <img src="docs/screenshots/admin-events-desktop.png" alt="Admin event management" width="720" />
+  <br /><sub>Admin event management — platform-wide event list with cover photographs and moderation actions</sub>
+</div>
 ---
 
 ## 🏗️ Application Architecture
